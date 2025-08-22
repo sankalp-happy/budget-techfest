@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Fest Interactive Dashboard</title>
+    <!-- Chosen Palette: Professional Indigo & Slate -->
+    <!-- Application Structure Plan: A single-page dashboard design. Top section for key financial KPIs (Expenditure, Revenue, Deficit). A central two-column section for detailed financial charts (Expenditure Donut, Revenue Bar). A final interactive section with tabs for Day 1, 2, and 3 schedules, shown as timelines. This structure prioritizes a top-down information flow, from high-level summary to detailed breakdowns, making it intuitive for users to grasp the festival's scope quickly. -->
+    <!-- Visualization & Content Choices: 1. Financial KPIs -> Goal: Inform -> Single Big Number Cards -> Justification: Immediate high-level summary. 2. Expenditure Data -> Goal: Compare Composition -> Donut Chart (Chart.js) -> Justification: Best for showing parts-of-a-whole budget allocation. 3. Revenue Data -> Goal: Compare Values -> Bar Chart (Chart.js) -> Justification: Best for comparing distinct revenue sources. 4. Timetable Data -> Goal: Organize -> Interactive Tabbed Timeline (HTML/CSS/JS) -> Justification: Breaks down a dense schedule into digestible, user-controlled sections. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 380px;
+            }
+        }
+        .tab-btn.active {
+            background-color: #4f46e5; /* indigo-600 */
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
+
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-black text-indigo-600 mb-2">Tech Fest Interactive Blueprint</h1>
+            <p class="text-lg text-slate-600 max-w-3xl mx-auto">An interactive dashboard presenting the financial planning and detailed event schedule for our 3-day technology festival.</p>
+        </header>
+
+        <section id="kpis" class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-8 text-slate-700">Financial Summary</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                <div class="bg-white rounded-lg shadow-md p-6 border-t-4 border-red-500">
+                    <h3 class="text-lg font-semibold text-slate-500 mb-2">Total Estimated Expenditure</h3>
+                    <p class="text-5xl font-extrabold text-red-500">₹5,16,995</p>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6 border-t-4 border-green-500">
+                    <h3 class="text-lg font-semibold text-slate-500 mb-2">Total Expected Revenue</h3>
+                    <p class="text-5xl font-extrabold text-green-500">₹2,56,000</p>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6 border-t-4 border-indigo-600">
+                    <h3 class="text-lg font-semibold text-slate-500 mb-2">Projected Deficit</h3>
+                    <p class="text-5xl font-extrabold text-indigo-600">₹2,60,995</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="financials" class="mb-16">
+             <h2 class="text-3xl font-bold text-center mb-8 text-slate-700">Budget & Revenue Analysis</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-2xl font-bold text-center mb-2">Expenditure Breakdown</h3>
+                    <p class="text-center text-slate-600 mb-6">This chart illustrates the proportion of each major spending category. Food & Beverages for the hackathon and event prizes constitute the largest shares of the budget.</p>
+                    <div class="chart-container">
+                        <canvas id="expenditureChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-2xl font-bold text-center mb-2">Projected Revenue Streams</h3>
+                     <p class="text-center text-slate-600 mb-6">Revenue is generated from event fees and sponsorships. Securing the sponsorship target is crucial to mitigating the projected deficit.</p>
+                    <div class="chart-container">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="schedule">
+            <h2 class="text-3xl font-bold text-center mb-8 text-slate-700">Interactive Event Schedule</h2>
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <nav id="tab-nav" class="flex justify-center border-b border-slate-200 mb-6 space-x-2 sm:space-x-4">
+                    <button data-tab="day1" class="tab-btn active text-lg font-semibold py-3 px-6 rounded-t-md transition-colors duration-300">Day 1</button>
+                    <button data-tab="day2" class="tab-btn text-lg font-semibold py-3 px-6 rounded-t-md transition-colors duration-300">Day 2</button>
+                    <button data-tab="day3" class="tab-btn text-lg font-semibold py-3 px-6 rounded-t-md transition-colors duration-300">Day 3</button>
+                </nav>
+
+                <div id="tab-content-container">
+                    <div id="day1" class="tab-content active">
+                        <div class="space-y-6">
+                            <div class="flex items-start space-x-4"><div class="font-bold text-indigo-600 w-32 shrink-0">08:00 - 09:00 AM</div><div><h4 class="font-semibold">Registration & Check-in</h4><p class="text-slate-600">Participant check-in, distribution of kits and ID cards.</p></div></div>
+                            <div class="flex items-start space-x-4"><div class="font-bold text-indigo-600 w-32 shrink-0">09:00 - 10:00 AM</div><div><h4 class="font-semibold">Inauguration Ceremony</h4><p class="text-slate-600">Welcome address, chief guest speech, and official event overview.</p></div></div>
+                            <div class="flex items-start space-x-4"><div class="font-bold text-indigo-600 w-32 shrink-0">10:00 - 10:30 AM</div><div><h4 class="font-semibold">Tea Break & Networking</h4><p class="text-slate-600">Light refreshments and informal networking opportunities.</p></div></div>
+                            <div class="flex items-start space-x-4"><div class="font-bold text-indigo-600 w-32 shrink-0">10:30 - 01:00 PM</div><div><h4 class="font-semibold">Workshop</h4><p class="text-slate-600">Interactive session led by the invited expert, focusing on practical skills.</p></div></div>
+                            <div class="flex items-start space-x-4"><div class="font-bold text-indigo-600 w-32 shrink-0">01:00 - 03:00 PM</div><div><h4 class="font-semibold">Prompt to Product & CTF</h4><p class="text-slate-600">Concurrent events focusing on innovation and cybersecurity challenges.</p></div></div>
+                            <div class="flex items-start space-x-4"><div class="font-bold text-indigo-600 w-32 shrink-0">03:00 - 05:30 PM</div><div><h4 class="font-semibold">Treasure Hunt</h4><p class="text-slate-600">Campus-wide hunt involving technical and logical clues.</p></div></div>
+                        </div>
+                    </div>
+                    <div id="day2" class="tab-content">
+                         <div class="space-y-6">
+                            <div class="flex items-start space-x-4"><div class="font-bold text-indigo-600 w-32 shrink-0">09:00 - 11:00 AM</div><div><h4 class="font-semibold">Quiz & Debate Competitions</h4><p class="text-slate-600">Parallel sessions testing knowledge and public speaking skills.</p></div></div>
+                            <div class="flex items-start space-x-4"><div class="font-bold text-indigo-600 w-32 shrink-0">11:00 - 01:00 PM</div><div><h4 class="font-semibold">Chess & BGMI Tournaments</h4><p class="text-slate-600">Strategic board gaming and e-sports action.</p></div></div>
+                            <div class="flex items-start space-x-4"><div class="font-bold text-indigo-600 w-32 shrink-0">01:00 - 02:00 PM</div><div><h4 class="font-semibold">Lunch Break</h4><p class="text-slate-600">Catered lunch for all participants on Hackathon day.</p></div></div>
+                            <div class="flex items-start space-x-4"><div class="font-bold text-red-600 w-32 shrink-0">02:00 PM Onwards</div><div><h4 class="font-semibold text-red-600">HACKATHON BEGINS</h4><p class="text-slate-600">The 24-hour coding marathon kicks off and continues overnight.</p></div></div>
+                        </div>
+                    </div>
+                    <div id="day3" class="tab-content">
+                        <div class="space-y-6">
+                            <div class="flex items-start space-x-4"><div class="font-bold text-indigo-600 w-32 shrink-0">09:00 - 11:00 AM</div><div><h4 class="font-semibold">Hackathon - Final Push</h4><p class="text-slate-600">Teams finalize their projects and prepare for submission.</p></div></div>
+                            <div class="flex items-start space-x-4"><div class="font-bold text-indigo-600 w-32 shrink-0">11:00 - 01:00 PM</div><div><h4 class="font-semibold">Hackathon Judging & Demos</h4><p class="text-slate-600">Teams present their projects to the judging panel.</p></div></div>
+                            <div class="flex items-start space-x-4"><div class="font-bold text-indigo-600 w-32 shrink-0">01:00 - 02:00 PM</div><div><h4 class="font-semibold">Lunch Break</h4><p class="text-slate-600">Catered lunch for all participants.</p></div></div>
+                            <div class="flex items-start space-x-4"><div class="font-bold text-indigo-600 w-32 shrink-0">02:30 - 03:30 PM</div><div><h4 class="font-semibold">Competitive Programming Contest</h4><p class="text-slate-600">The final competitive event of the festival.</p></div></div>
+                            <div class="flex items-start space-x-4"><div class="font-bold text-indigo-600 w-32 shrink-0">04:00 - 05:30 PM</div><div><h4 class="font-semibold">Valedictory & Prize Ceremony</h4><p class="text-slate-600">Recap, acknowledgments, and announcement of all winners.</p></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const wrapLabel = (label) => {
+                const maxLength = 16;
+                if (!label || label.length <= maxLength) {
+                    return label;
+                }
+                const words = label.split(' ');
+                const lines = [];
+                let currentLine = '';
+                for (const word of words) {
+                    if ((currentLine + ' ' + word).trim().length > maxLength && currentLine.length > 0) {
+                        lines.push(currentLine);
+                        currentLine = '';
+                    }
+                    currentLine = (currentLine + ' ' + word).trim();
+                }
+                if (currentLine.length > 0) {
+                    lines.push(currentLine);
+                }
+                return lines;
+            };
+
+            const tooltipTitleCallback = (tooltipItems) => {
+                const item = tooltipItems[0];
+                if (!item) return '';
+                let label = item.chart.data.labels[item.dataIndex];
+                return Array.isArray(label) ? label.join(' ') : label;
+            };
+
+            const expenditureData = {
+                labels: [
+                    wrapLabel('Food & Beverages'),
+                    wrapLabel('Prizes & Recognition'),
+                    wrapLabel('Infrastructure'),
+                    wrapLabel('Marketing'),
+                    wrapLabel('Speakers & Guests')
+                ],
+                datasets: [{
+                    label: 'Expenditure',
+                    data: [225000, 151400, 66920, 55875, 17800],
+                    backgroundColor: ['#4f46e5', '#3b82f6', '#f59e0b', '#ef4444', '#10b981'],
+                    borderColor: '#f8fafc',
+                    borderWidth: 2,
+                    hoverOffset: 4
+                }]
+            };
+
+            new Chart(document.getElementById('expenditureChart'), {
+                type: 'doughnut',
+                data: expenditureData,
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: { callbacks: { title: tooltipTitleCallback } }
+                    }
+                }
+            });
+
+            const revenueData = {
+                labels: [wrapLabel('Sponsorship Target'), wrapLabel('Other Event Fees'), wrapLabel('Hackathon Fees')],
+                datasets: [{
+                    label: 'Revenue',
+                    data: [100000, 90000, 66000],
+                    backgroundColor: ['#4f46e5', '#3b82f6', '#10b981'],
+                    borderWidth: 0
+                }]
+            };
+
+            new Chart(document.getElementById('revenueChart'), {
+                type: 'bar',
+                data: revenueData,
+                options: {
+                    responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+                    scales: { x: { beginAtZero: true, grid: { display: false } }, y: { grid: { display: false } } },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { title: tooltipTitleCallback } }
+                    }
+                }
+            });
+
+            const tabNav = document.getElementById('tab-nav');
+            const tabButtons = tabNav.querySelectorAll('.tab-btn');
+            const tabContents = document.getElementById('tab-content-container').querySelectorAll('.tab-content');
+
+            tabNav.addEventListener('click', (e) => {
+                if (e.target.classList.contains('tab-btn')) {
+                    const tabId = e.target.dataset.tab;
+                    
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    e.target.classList.add('active');
+                    
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === tabId) {
+                            content.classList.add('active');
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
